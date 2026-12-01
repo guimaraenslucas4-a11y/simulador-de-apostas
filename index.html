@@ -1,118 +1,935 @@
-import math
-import random
-import matplotlib.pyplot as plt
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aula: Função de 1º Grau + Código Python Único + Gráficos</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --fg: #0f172a;
+      --muted: #475569;
+      --primary: #1d4ed8;
+      --primary-fg: #ffffff;
+      --amber: #b45309;
+      --amber-line: #d97706;
+      --green: #047857;
+      --green-line: #059669;
+      --red: #dc2626;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    }
 
-# =====================================================================
-# 1. PARÂMETROS DO SISTEMA DE APOSTAS E DA FUNÇÃO DE 1º GRAU
-# =====================================================================
-b = 20.0          # Coeficiente linear (b): banca inicial quando x = 0
-n_apostas = 100   # Total de apostas realizadas (x vai de 0 até 100)
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-subtle: #0f172a;
+      --border: #334155;
+      --fg: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-fg: #ffffff;
+      --amber: #fbbf24;
+      --amber-line: #f59e0b;
+      --green: #34d399;
+      --green-line: #10b981;
+      --red: #f87171;
+      --shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+    }
 
-# Regra da aposta (urna/roleta com 10 setores: 9 verdes e 1 vermelho)
-prob_ganho = 0.90
-ganho = 1.20      # 90% de chance de ganhar +R$ 1,20
-perda = -0.80     # 10% de chance de perder -R$ 0,80
+    * { box-sizing: border-box; }
 
-# Esperança matemática E[X] = coeficiente angular (a) da reta
-a = prob_ganho * ganho + (1 - prob_ganho) * perda  # 1.08 - 0.08 = 1.00
-variancia = prob_ganho * (ganho - a) ** 2 + (1 - prob_ganho) * (perda - a) ** 2
-desvio_padrao = math.sqrt(variancia)               # sigma = 0.60
+    body {
+      margin: 0;
+      padding: 20px 16px 40px;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+    }
 
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
 
-# Lei de formação da Função de 1º Grau: f(x) = a*x + b
-def f(x):
-    return a * x + b
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
 
+    .subcard {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
 
-# =====================================================================
-# 2. SIMULAÇÃO DAS 100 APOSTAS
-# =====================================================================
-eixo_x = [0]
-saldos_reais = [b]
-reta_teorica = [f(0)]
-medias_acumuladas = []
+    .row-between {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
 
-lucro_acumulado = 0.0
-vitorias = 0
+    h1 { margin: 0; font-size: 1.25rem; letter-spacing: -0.015em; }
+    h2 { margin: 0; font-size: 1.02rem; }
+    h3 { margin: 0; font-size: 0.92rem; }
+    p { margin: 4px 0 0; }
+    .muted { color: var(--muted); font-size: 0.82rem; }
 
-for x in range(1, n_apostas + 1):
-    resultado = ganho if random.random() < prob_ganho else perda
-    if resultado > 0:
-        vitorias += 1
+    .eq-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 700;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
 
-    lucro_acumulado += resultado
-    saldo_atual = b + lucro_acumulado
-    media_atual = lucro_acumulado / x  # Inclinação real: (S(x) - b) / x
+    .pill {
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
 
-    eixo_x.append(x)
-    saldos_reais.append(saldo_atual)
-    reta_teorica.append(f(x))
-    medias_acumuladas.append(media_atual)
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
+    }
 
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+    }
 
-# =====================================================================
-# 3. RESUMO DIDÁTICO NO TERMINAL
-# =====================================================================
-print("=" * 68)
-print(f"FUNÇÃO DE 1º GRAU: f(x) = {a:.2f}·x + {b:.2f}  (Esperança E[X] = {a:.2f})")
-print("=" * 68)
-print(f"{'Aposta (x)':>10} | {'Saldo Real S(x)':>16} | {'Reta f(x)=x+b':>15} | {'Média/Aposta':>14}")
-print("-" * 68)
-for m in [1, 5, 10, 20, 50, 75, 100]:
-    if m <= n_apostas:
-        print(
-            f"{m:>10d} | R$ {saldos_reais[m]:>13.2f} | "
-            f"R$ {reta_teorica[m]:>12.2f} | R$ {medias_acumuladas[m - 1]:>11.4f}"
-        )
-print("-" * 68)
-print(f"Placar em {n_apostas} apostas : {vitorias} ganhos e {n_apostas - vitorias} perdas")
-print(f"Média final por aposta: R$ {medias_acumuladas[-1]:.4f} (convergiu para E[X] = 1.00)")
-print("=" * 68)
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 14px;
+    }
 
+    button {
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--fg);
+      cursor: pointer;
+    }
+    button:hover { opacity: 0.9; }
+    button.primary {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+    }
 
-# =====================================================================
-# 4. GRÁFICOS NO FINAL (SALDO ACUMULADO E CONVERGÊNCIA DA MÉDIA)
-# =====================================================================
-fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 5.2))
-fig.suptitle(
-    f" Aula de Função de 1º Grau: f(x) = {a:.0f}·x + {b:.0f}  |  Sistema de Apostas com E[X] = {a:.2f}",
-    fontsize=13,
-    fontweight="bold",
-)
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
 
-# Gráfico 1: Saldo Real S(x) vs. Reta f(x) = 1*x + b
-ax1.plot(eixo_x, reta_teorica, "--", color="#d97706", linewidth=2.2, label=f"Reta f(x) = {a:.0f}x + {b:.0f}")
-ax1.plot(eixo_x, saldos_reais, color="#2563eb", linewidth=2.2, label="Saldo real S(x)")
-ax1.scatter([0], [b], color="#dc2626", s=60, zorder=5, label=f"Coef. linear (0, {b:.0f})")
+    select {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--fg);
+      font-size: 0.8rem;
+      margin: 4px 0;
+    }
 
-# Triângulo didático mostrando a inclinação a = Δy / Δx = 1
-x1_tri, x2_tri = 35, 65
-ax1.plot([x1_tri, x2_tri, x2_tri], [f(x1_tri), f(x1_tri), f(x2_tri)], ":", color="#d97706", linewidth=1.6)
-ax1.text((x1_tri + x2_tri) / 2, f(x1_tri) - 6, f"Δx = {x2_tri - x1_tri}", color="#b45309", ha="center", fontsize=9)
-ax1.text(x2_tri + 2, (f(x1_tri) + f(x2_tri)) / 2, f"Δy = +{x2_tri - x1_tri}\n(a = 1)", color="#b45309", va="center", fontsize=9)
+    pre {
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      line-height: 1.5;
+      overflow-x: auto;
+      white-space: pre;
+    }
 
-ax1.set_title("1) Saldo Acumulado S(x) vs. Reta de 1º Grau")
-ax1.set_xlabel("Número de apostas (x)")
-ax1.set_ylabel("Saldo (R$)")
-ax1.grid(True, alpha=0.3)
-ax1.legend()
+    .kpi-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin: 2px 0;
+    }
 
-# Gráfico 2: Convergência da Média para E[X] = 1 em 100 Apostas
-x_apostas = eixo_x[1:]
-faixa_sup = [a + 2 * desvio_padrao / math.sqrt(i) for i in x_apostas]
-faixa_inf = [a - 2 * desvio_padrao / math.sqrt(i) for i in x_apostas]
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      height: 290px;
+      min-width: 0;
+      margin-top: 8px;
+    }
+    .chart-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 290px;
+      touch-action: pan-y;
+    }
 
-ax2.fill_between(x_apostas, faixa_inf, faixa_sup, color="#d97706", alpha=0.15, label="Funil teórico (±2 EP)")
-ax2.axhline(a, linestyle="--", color="#d97706", linewidth=2.2, label=f"Esperança E[X] = {a:.2f}")
-ax2.plot(x_apostas, medias_acumuladas, color="#059669", linewidth=2.2, label="Média acumulada (S(x) - b)/x")
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 7px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <!-- PARTE 1: CONCEITO -->
+    <header class="card" style="display:flex; flex-direction:column; gap:14px;">
+      <div class="row-between">
+        <div>
+          <h1>Aula de Função de 1º Grau: Sistema de Apostas com Esperança Igual a 1</h1>
+          <p class="muted">
+            A esperança matemática <strong>E[X] = 1</strong> é a inclinação da reta <strong>f(x) = 1·x + b</strong> e já converge em <strong>100 apostas</strong>.
+          </p>
+        </div>
 
-ax2.set_title("2) Convergência da Média em 100 Apostas")
-ax2.set_xlabel("Número de apostas (x)")
-ax2.set_ylabel("Lucro médio por aposta (R$)")
-ax2.set_ylim(-0.2, 2.2)
-ax2.grid(True, alpha=0.3)
-ax2.legend()
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <div class="subcard">
+            <div class="muted" style="font-size:0.74rem;">Lei da Função de 1º Grau:</div>
+            <div class="eq-box">
+              <span>f(x) =</span>
+              <span class="pill" style="color:var(--amber);">1,00</span>
+              <span>· x +</span>
+              <span id="eqB" class="pill" style="color:var(--primary);">20,00</span>
+            </div>
+          </div>
+          <button id="btnTheme" type="button">Modo Escuro</button>
+        </div>
+      </div>
 
-plt.tight_layout()
-plt.savefig("grafico_apostas_1grau.png", dpi=150)
-plt.show()
+      <div class="grid-3">
+        <div class="subcard">
+          <strong style="font-size:0.84rem;">1. Esperança = Coef. Angular (a = 1)</strong>
+          <p id="mathExplainRule" class="muted"></p>
+          <div id="mathExplainFormula" style="font-family:monospace; font-size:0.8rem; color:var(--amber); margin-top:4px; font-weight:600;"></div>
+        </div>
+        <div class="subcard">
+          <strong style="font-size:0.84rem;">2. Banca Inicial = Coef. Linear (b)</strong>
+          <p class="muted">Quando x = 0 apostas, f(0) = <strong id="legendB" style="color:var(--primary);">R$ 20,00</strong> (onde corta o eixo y).</p>
+        </div>
+        <div class="subcard">
+          <strong style="font-size:0.84rem;">3. Convergência em 100 Apostas</strong>
+          <p id="mathExplainSD" class="muted"></p>
+        </div>
+      </div>
+    </header>
+
+    <!-- PARTE 2: TUDO EM UM CÓDIGO PYTHON SÓ -->
+    <section class="card" style="display:flex; flex-direction:column; gap:12px;">
+      <div class="row-between">
+        <div>
+          <h2>Código Python Completo (Tudo em um Arquivo Só + Gráficos no Final)</h2>
+          <p class="muted">Simula as apostas, mostra a relação com f(x) = a·x + b e plota os 2 gráficos no final.</p>
+        </div>
+        <button id="btnCopyPython" type="button" class="primary">Copiar Código Python</button>
+      </div>
+      <div class="subcard">
+        <pre id="pythonCodeBlock"></pre>
+      </div>
+    </section>
+
+    <!-- PARTE 3: SIMULADOR E GRÁFICOS NO FINAL -->
+    <section class="card" style="display:flex; flex-direction:column; gap:14px;">
+      <div class="row-between" style="border-bottom:1px solid var(--border); padding-bottom:10px;">
+        <div>
+          <h2>Simulação Interativa e Gráficos da Aula</h2>
+          <p class="muted">Altere qualquer parâmetro abaixo — os gráficos atualizam instantaneamente sem travar ou distorcer.</p>
+        </div>
+        <label class="muted" style="cursor:pointer; display:flex; align-items:center; gap:6px;">
+          <input id="chkSlopeTriangle" type="checkbox" checked />
+          Mostrar triângulo de inclinação (a = Δy/Δx)
+        </label>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <button id="btnRunAll" type="button" class="primary">Sortear <span id="btnRunAllCount">100</span> Apostas</button>
+        <button id="btnAnimate" type="button">Animar Passo a Passo</button>
+        <button id="btnStep" type="button">+1 Aposta</button>
+        <button id="btnReset" type="button">Zerar (x = 0)</button>
+      </div>
+
+      <div class="grid-3">
+        <div class="subcard">
+          <div class="row-between" style="margin-bottom:4px;">
+            <label for="sliderB" style="font-size:0.82rem; font-weight:600;">Banca Inicial (b)</label>
+            <span id="valB" style="font-family:monospace; font-weight:700; color:var(--primary);">R$ 20,00</span>
+          </div>
+          <input id="sliderB" type="range" min="0" max="100" step="5" value="20" />
+          <div class="muted" style="font-size:0.75rem;">Move a reta verticalmente sem alterar a inclinação.</div>
+        </div>
+
+        <div class="subcard">
+          <div class="row-between" style="margin-bottom:4px;">
+            <label for="sliderN" style="font-size:0.82rem; font-weight:600;">Total de Apostas (x)</label>
+            <span id="valN" style="font-family:monospace; font-weight:700;">100 apostas</span>
+          </div>
+          <input id="sliderN" type="range" min="20" max="250" step="10" value="100" />
+          <div class="muted" style="font-size:0.75rem;">Com 100 apostas já converge para a média 1,00.</div>
+        </div>
+
+        <div class="subcard">
+          <label for="selectPreset" style="font-size:0.82rem; font-weight:600; display:block;">Regra da Aposta (todas E[X] = 1)</label>
+          <select id="selectPreset">
+            <option value="rapida" selected>Roleta 90/10: +R$ 1,20 (90%) | −R$ 0,80 (10%) [σ = 0,60]</option>
+            <option value="moedas2">2 Moedas 75/25: +R$ 1,50 (75%) | −R$ 0,50 (25%) [σ = 0,87]</option>
+            <option value="moeda1">1 Moeda 50/50: +R$ 2,50 (50%) | −R$ 0,50 (50%) [σ = 1,50]</option>
+          </select>
+          <div id="presetInfo" class="muted" style="font-size:0.75rem;"></div>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <div class="subcard">
+          <div class="muted" style="font-size:0.75rem;">Apostas Realizadas (x)</div>
+          <div id="kpiCount" class="kpi-val">100 / 100</div>
+          <div id="kpiWinLoss" class="muted" style="font-size:0.75rem;"></div>
+        </div>
+        <div class="subcard">
+          <div class="muted" style="font-size:0.75rem;">Média por Aposta (Inclinação)</div>
+          <div id="kpiMean" class="kpi-val" style="color:var(--green);">R$ 1,000</div>
+          <div id="kpiMeanStatus" class="muted" style="font-size:0.75rem;"></div>
+        </div>
+        <div class="subcard">
+          <div class="muted" style="font-size:0.75rem;">Saldo Real S(x)</div>
+          <div id="kpiRealBalance" class="kpi-val" style="color:var(--primary);">R$ 120,00</div>
+          <div id="kpiLastResult" class="muted" style="font-size:0.75rem;"></div>
+        </div>
+        <div class="subcard">
+          <div class="muted" style="font-size:0.75rem;">Reta f(x) = x + b</div>
+          <div id="kpiLinearValue" class="kpi-val" style="color:var(--amber);">R$ 120,00</div>
+          <div id="kpiDiff" class="muted" style="font-size:0.75rem;"></div>
+        </div>
+      </div>
+
+      <div class="subcard row-between" style="padding:8px 12px;">
+        <span class="muted">Passe o mouse sobre os gráficos para inspecionar qualquer aposta x:</span>
+        <span id="hoverValues" style="font-family:monospace; font-size:0.8rem; font-weight:600;"></span>
+      </div>
+
+      <div class="grid-2">
+        <div class="subcard">
+          <h3>1) Saldo Acumulado S(x) vs. Reta f(x) = 1·x + b</h3>
+          <p class="muted" style="font-size:0.76rem;">O saldo real acompanha a inclinação constante da função de 1º grau.</p>
+          <div class="chart-wrap">
+            <canvas id="canvasBalance"></canvas>
+          </div>
+        </div>
+
+        <div class="subcard">
+          <h3>2) Convergência da Média em 100 Apostas (E[X] = 1,00)</h3>
+          <p class="muted" style="font-size:0.76rem;">A média (S(x) − b)/x converge rapidamente para 1,00.</p>
+          <div class="chart-wrap">
+            <canvas id="canvasMean"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <details class="subcard">
+        <summary style="cursor:pointer; font-size:0.84rem; font-weight:600;">Ver tabela comparativa de valores</summary>
+        <div style="overflow-x:auto; margin-top:10px; background:var(--surface); border-radius:8px; border:1px solid var(--border);">
+          <table>
+            <thead>
+              <tr>
+                <th>Aposta (x)</th>
+                <th>Resultado</th>
+                <th>Saldo Real S(x)</th>
+                <th>Reta f(x) = x + b</th>
+                <th>Média (S(x)−b)/x</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const CHART_HEIGHT = 290;
+
+      const PRESETS = {
+        rapida: {
+          pWin: 0.90, winVal: 1.20, lossVal: -0.80, sd: 0.60,
+          ruleText: '90% ganha +R$ 1,20 e 10% perde −R$ 0,80:',
+          formulaText: 'E[X] = 0,90·(1,20) + 0,10·(−0,80) = 1,00',
+          sdText: 'Com baixo desvio padrão (σ = 0,60), em 100 apostas o erro padrão é de apenas R$ 0,06!',
+          info: 'Erro padrão em 100 apostas: ±R$ 0,06',
+          pyComment: 'Roleta com 10 setores (9 verdes = 90% e 1 vermelho = 10%)'
+        },
+        moedas2: {
+          pWin: 0.75, winVal: 1.50, lossVal: -0.50, sd: Math.sqrt(0.75),
+          ruleText: 'Jogando 2 moedas: 75% ganha +R$ 1,50 e 25% perde −R$ 0,50:',
+          formulaText: 'E[X] = 0,75·(1,50) + 0,25·(−0,50) = 1,00',
+          sdText: 'Com σ = 0,87, em 100 apostas o erro padrão é R$ 0,09.',
+          info: 'Erro padrão em 100 apostas: ±R$ 0,09',
+          pyComment: 'Lançamento de 2 moedas (pelo menos 1 Cara = 75%, 2 Coroas = 25%)'
+        },
+        moeda1: {
+          pWin: 0.50, winVal: 2.50, lossVal: -0.50, sd: 1.50,
+          ruleText: 'Jogando 1 moeda: 50% ganha +R$ 2,50 e 50% perde −R$ 0,50:',
+          formulaText: 'E[X] = 0,50·(2,50) + 0,50·(−0,50) = 1,00',
+          sdText: 'Com σ = 1,50, o erro padrão em 100 apostas é R$ 0,15.',
+          info: 'Erro padrão em 100 apostas: ±R$ 0,15',
+          pyComment: 'Lançamento de 1 moeda honesta (Cara = 50%, Coroa = 50%)'
+        }
+      };
+
+      const state = {
+        presetKey: 'rapida',
+        b: 20,
+        maxN: 100,
+        curX: 100,
+        pool: [],
+        cumProfits: [0],
+        hoverX: null,
+        animTimer: null,
+        showSlopeTriangle: true
+      };
+
+      const $ = id => document.getElementById(id);
+      const canvasBalance = $('canvasBalance');
+      const canvasMean = $('canvasMean');
+
+      const fmtBRL = (n, d = 2) => 'R$ ' + n.toFixed(d).replace('.', ',');
+      const fmtNum = (n, d = 2) => n.toFixed(d).replace('.', ',');
+
+      function getColors() {
+        const cs = getComputedStyle(document.documentElement);
+        return {
+          fg: cs.getPropertyValue('--fg').trim(),
+          muted: cs.getPropertyValue('--muted').trim(),
+          border: cs.getPropertyValue('--border').trim(),
+          primary: cs.getPropertyValue('--primary').trim(),
+          warning: cs.getPropertyValue('--amber-line').trim(),
+          success: cs.getPropertyValue('--green-line').trim(),
+          error: cs.getPropertyValue('--red').trim()
+        };
+      }
+
+      function buildPythonScriptText() {
+        const p = PRESETS[state.presetKey];
+        return [
+          'import math',
+          'import random',
+          'import matplotlib.pyplot as plt',
+          '',
+          '# 1. Parâmetros da Função de 1º Grau f(x) = a*x + b e da Aposta',
+          `b = ${state.b.toFixed(1)}          # Coeficiente linear (banca inicial em x = 0)`,
+          `n_apostas = ${state.maxN}   # Quantidade de apostas simuladas`,
+          '',
+          `# ${p.pyComment}`,
+          `prob_ganho = ${p.pWin.toFixed(2)}`,
+          `ganho = ${p.winVal.toFixed(2)}`,
+          `perda = ${p.lossVal.toFixed(2)}`,
+          '',
+          '# Esperança matemática E[X] = coeficiente angular (a = 1.00)',
+          'a = prob_ganho * ganho + (1 - prob_ganho) * perda',
+          'desvio_padrao = math.sqrt(prob_ganho * (ganho - a)**2 + (1 - prob_ganho) * (perda - a)**2)',
+          '',
+          'def f(x):',
+          '    return a * x + b  # Lei da função de 1º grau',
+          '',
+          '# 2. Simulação das apostas',
+          'eixo_x = [0]',
+          'saldos_reais = [b]',
+          'reta_teorica = [f(0)]',
+          'medias_acumuladas = []',
+          'lucro_acumulado = 0.0',
+          '',
+          'for x in range(1, n_apostas + 1):',
+          '    resultado = ganho if random.random() < prob_ganho else perda',
+          '    lucro_acumulado += resultado',
+          '    eixo_x.append(x)',
+          '    saldos_reais.append(b + lucro_acumulado)',
+          '    reta_teorica.append(f(x))',
+          '    medias_acumuladas.append(lucro_acumulado / x)',
+          '',
+          'print(f"Equação esperada: f(x) = {a:.2f}*x + {b:.2f}")',
+          'print(f"Média real após {n_apostas} apostas: R$ {medias_acumuladas[-1]:.4f} (Esperança = 1.00)")',
+          'print(f"Saldo real S({n_apostas}) = R$ {saldos_reais[-1]:.2f} | Reta f({n_apostas}) = R$ {reta_teorica[-1]:.2f}")',
+          '',
+          '# 3. Gráficos no final: Saldo Acumulado vs Reta e Convergência da Média',
+          'fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 5))',
+          '',
+          'ax1.plot(eixo_x, reta_teorica, "--", color="#d97706", lw=2.2, label=f"Reta f(x) = {a:.0f}x + {b:.0f}")',
+          'ax1.plot(eixo_x, saldos_reais, color="#2563eb", lw=2.2, label="Saldo real S(x)")',
+          'ax1.scatter([0], [b], color="#dc2626", s=55, zorder=5, label=f"Intercepto (0, {b:.0f})")',
+          'ax1.set_title("1) Saldo Acumulado S(x) vs. Função de 1º Grau")',
+          'ax1.set_xlabel("Número de apostas (x)")',
+          'ax1.set_ylabel("Saldo (R$)")',
+          'ax1.grid(True, alpha=0.3)',
+          'ax1.legend()',
+          '',
+          'x_ap = eixo_x[1:]',
+          'faixa_sup = [a + 2 * desvio_padrao / math.sqrt(i) for i in x_ap]',
+          'faixa_inf = [a - 2 * desvio_padrao / math.sqrt(i) for i in x_ap]',
+          'ax2.fill_between(x_ap, faixa_inf, faixa_sup, color="#d97706", alpha=0.15, label="Funil (±2 EP)")',
+          'ax2.axhline(a, ls="--", color="#d97706", lw=2.2, label="Esperança E[X] = 1.00")',
+          'ax2.plot(x_ap, medias_acumuladas, color="#059669", lw=2.2, label="Média (S(x) - b)/x")',
+          'ax2.set_title("2) Convergência da Média para E[X] = 1.00")',
+          'ax2.set_xlabel("Número de apostas (x)")',
+          'ax2.set_ylabel("Lucro médio por aposta (R$)")',
+          'ax2.set_ylim(-0.2, 2.2)',
+          'ax2.grid(True, alpha=0.3)',
+          'ax2.legend()',
+          '',
+          'plt.tight_layout()',
+          'plt.show()'
+        ].join('\n');
+      }
+
+      function stopAnimation() {
+        if (state.animTimer !== null) {
+          clearInterval(state.animTimer);
+          state.animTimer = null;
+          $('btnAnimate').textContent = 'Animar Passo a Passo';
+        }
+      }
+
+      function ensurePoolSize(len) {
+        const p = PRESETS[state.presetKey];
+        while (state.pool.length < len) {
+          const v = Math.random() < p.pWin ? p.winVal : p.lossVal;
+          state.pool.push(v);
+          state.cumProfits.push(state.cumProfits[state.cumProfits.length - 1] + v);
+        }
+      }
+
+      function generateFreshRun(count) {
+        stopAnimation();
+        state.pool = [];
+        state.cumProfits = [0];
+        ensurePoolSize(count);
+        state.curX = count;
+        state.hoverX = null;
+        renderFullUI();
+      }
+
+      function setupHiDPICanvas(canvas) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 3);
+        const parent = canvas.parentElement;
+        const width = Math.max(240, Math.floor(parent ? parent.clientWidth : 460));
+        const height = CHART_HEIGHT;
+        const tw = Math.round(width * dpr);
+        const th = Math.round(height * dpr);
+        if (canvas.width !== tw || canvas.height !== th) {
+          canvas.width = tw;
+          canvas.height = th;
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, width, height };
+      }
+
+      function getCleanXTicks(maxN) {
+        return Array.from(new Set([0, 0.25, 0.5, 0.75, 1.0].map(f => Math.round(f * maxN))));
+      }
+
+      function drawBalanceChart(colors) {
+        const { ctx, width, height } = setupHiDPICanvas(canvasBalance);
+        ctx.clearRect(0, 0, width, height);
+        const pad = { top: 20, right: 20, bottom: 38, left: 56 };
+        const plotW = Math.max(80, width - pad.left - pad.right);
+        const plotH = Math.max(80, height - pad.top - pad.bottom);
+        const maxN = state.maxN;
+        const b = state.b;
+        const curX = Math.min(state.curX, state.pool.length);
+
+        let yMin = Math.min(0, b - 10), yMax = b + maxN + 15;
+        for (let i = 0; i <= curX; i++) {
+          const val = b + state.cumProfits[i];
+          if (val < yMin) yMin = val - 5;
+          if (val > yMax) yMax = val + 5;
+        }
+        yMin = Math.floor(yMin / 10) * 10;
+        yMax = Math.ceil(yMax / 10) * 10;
+        if (yMax <= yMin) yMax = yMin + 20;
+
+        const xToPx = x => pad.left + (x / maxN) * plotW;
+        const yToPx = y => pad.top + plotH - ((y - yMin) / (yMax - yMin)) * plotH;
+
+        ctx.font = '12px sans-serif';
+        for (let i = 0; i <= 5; i++) {
+          const yv = yMin + ((yMax - yMin) * i) / 5;
+          const py = yToPx(yv);
+          ctx.strokeStyle = colors.border;
+          ctx.beginPath();
+          ctx.moveTo(pad.left, py);
+          ctx.lineTo(pad.left + plotW, py);
+          ctx.stroke();
+          ctx.fillStyle = colors.muted;
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('R$ ' + Math.round(yv), pad.left - 7, py);
+        }
+
+        getCleanXTicks(maxN).forEach(xv => {
+          const px = xToPx(xv);
+          ctx.strokeStyle = colors.border;
+          ctx.beginPath();
+          ctx.moveTo(px, pad.top);
+          ctx.lineTo(px, pad.top + plotH);
+          ctx.stroke();
+          ctx.fillStyle = colors.muted;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.fillText(String(xv), px, pad.top + plotH + 7);
+        });
+
+        ctx.fillStyle = colors.muted;
+        ctx.textAlign = 'center';
+        ctx.fillText('Número de apostas (x)', pad.left + plotW / 2, height - 13);
+
+        if (state.showSlopeTriangle && maxN >= 20) {
+          const tx1 = Math.round(maxN * 0.35), tx2 = Math.round(maxN * 0.65);
+          ctx.save();
+          ctx.strokeStyle = colors.warning;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(xToPx(tx1), yToPx(tx1 + b));
+          ctx.lineTo(xToPx(tx2), yToPx(tx1 + b));
+          ctx.lineTo(xToPx(tx2), yToPx(tx2 + b));
+          ctx.stroke();
+          ctx.restore();
+          ctx.fillStyle = colors.warning;
+          ctx.fillText(`Δx = ${tx2 - tx1}`, (xToPx(tx1) + xToPx(tx2)) / 2, yToPx(tx1 + b) + 4);
+          ctx.textAlign = 'left';
+          ctx.fillText(`Δy = +${tx2 - tx1}`, xToPx(tx2) + 5, (yToPx(tx1 + b) + yToPx(tx2 + b)) / 2);
+        }
+
+        ctx.save();
+        ctx.strokeStyle = colors.warning;
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([7, 5]);
+        ctx.beginPath();
+        ctx.moveTo(xToPx(0), yToPx(b));
+        ctx.lineTo(xToPx(maxN), yToPx(maxN + b));
+        ctx.stroke();
+        ctx.restore();
+
+        if (curX >= 1) {
+          ctx.strokeStyle = colors.primary;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          for (let i = 0; i <= curX; i++) {
+            const px = xToPx(i), py = yToPx(b + state.cumProfits[i]);
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+          ctx.fillStyle = colors.primary;
+          ctx.beginPath();
+          ctx.arc(xToPx(curX), yToPx(b + state.cumProfits[curX]), 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = colors.error;
+        ctx.beginPath();
+        ctx.arc(xToPx(0), yToPx(b), 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = colors.fg;
+        ctx.font = 'bold 12px sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(`(0, ${b})`, xToPx(0) + 7, yToPx(b) - 5);
+
+        if (state.hoverX !== null && state.hoverX <= curX) {
+          const hx = state.hoverX, hpx = xToPx(hx);
+          ctx.save();
+          ctx.strokeStyle = colors.muted;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(hpx, pad.top);
+          ctx.lineTo(hpx, pad.top + plotH);
+          ctx.stroke();
+          ctx.restore();
+          ctx.fillStyle = colors.primary;
+          ctx.beginPath();
+          ctx.arc(hpx, yToPx(b + state.cumProfits[hx]), 5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function drawMeanChart(colors) {
+        const { ctx, width, height } = setupHiDPICanvas(canvasMean);
+        ctx.clearRect(0, 0, width, height);
+        const pad = { top: 20, right: 20, bottom: 38, left: 56 };
+        const plotW = Math.max(80, width - pad.left - pad.right);
+        const plotH = Math.max(80, height - pad.top - pad.bottom);
+        const maxN = state.maxN;
+        const curX = Math.min(state.curX, state.pool.length);
+        const sd = PRESETS[state.presetKey].sd;
+
+        let yMin = -0.2, yMax = 2.2;
+        for (let i = 1; i <= curX; i++) {
+          const m = state.cumProfits[i] / i;
+          if (m < yMin + 0.1) yMin = Math.floor((m - 0.2) * 2) / 2;
+          if (m > yMax - 0.1) yMax = Math.ceil((m + 0.2) * 2) / 2;
+        }
+
+        const xToPx = x => pad.left + (x / maxN) * plotW;
+        const yToPx = y => pad.top + plotH - ((y - yMin) / (yMax - yMin)) * plotH;
+
+        ctx.font = '12px sans-serif';
+        for (let i = 0; i <= 5; i++) {
+          const yv = yMin + ((yMax - yMin) * i) / 5;
+          const py = yToPx(yv);
+          ctx.strokeStyle = colors.border;
+          ctx.beginPath();
+          ctx.moveTo(pad.left, py);
+          ctx.lineTo(pad.left + plotW, py);
+          ctx.stroke();
+          ctx.fillStyle = colors.muted;
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(fmtNum(yv, 2), pad.left - 7, py);
+        }
+
+        getCleanXTicks(maxN).forEach(xv => {
+          const px = xToPx(xv);
+          ctx.strokeStyle = colors.border;
+          ctx.beginPath();
+          ctx.moveTo(px, pad.top);
+          ctx.lineTo(px, pad.top + plotH);
+          ctx.stroke();
+          ctx.fillStyle = colors.muted;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.fillText(String(xv), px, pad.top + plotH + 7);
+        });
+
+        ctx.fillStyle = colors.muted;
+        ctx.textAlign = 'center';
+        ctx.fillText('Número de apostas (x)', pad.left + plotW / 2, height - 13);
+
+        ctx.save();
+        ctx.beginPath();
+        for (let i = 1; i <= maxN; i++) {
+          const u = Math.min(yMax, 1 + (2 * sd) / Math.sqrt(i));
+          if (i === 1) ctx.moveTo(xToPx(i), yToPx(u)); else ctx.lineTo(xToPx(i), yToPx(u));
+        }
+        for (let i = maxN; i >= 1; i--) {
+          const l = Math.max(yMin, 1 - (2 * sd) / Math.sqrt(i));
+          ctx.lineTo(xToPx(i), yToPx(l));
+        }
+        ctx.closePath();
+        ctx.fillStyle = colors.warning;
+        ctx.globalAlpha = 0.14;
+        ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        ctx.strokeStyle = colors.warning;
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([7, 5]);
+        ctx.beginPath();
+        ctx.moveTo(pad.left, yToPx(1));
+        ctx.lineTo(pad.left + plotW, yToPx(1));
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = colors.warning;
+        ctx.font = 'bold 12px sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('E[X] = 1,00', pad.left + plotW - 4, yToPx(1) - 4);
+
+        if (curX >= 1) {
+          ctx.strokeStyle = colors.success;
+          ctx.lineWidth = 2.3;
+          ctx.beginPath();
+          for (let i = 1; i <= curX; i++) {
+            const px = xToPx(i), py = yToPx(state.cumProfits[i] / i);
+            if (i === 1) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+          ctx.fillStyle = colors.success;
+          ctx.beginPath();
+          ctx.arc(xToPx(curX), yToPx(state.cumProfits[curX] / curX), 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        if (state.hoverX !== null && state.hoverX >= 1 && state.hoverX <= curX) {
+          const hx = state.hoverX, hpx = xToPx(hx);
+          ctx.save();
+          ctx.strokeStyle = colors.muted;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(hpx, pad.top);
+          ctx.lineTo(hpx, pad.top + plotH);
+          ctx.stroke();
+          ctx.restore();
+          ctx.fillStyle = colors.success;
+          ctx.beginPath();
+          ctx.arc(hpx, yToPx(state.cumProfits[hx] / hx), 5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function renderChartsAndHover() {
+        const curX = Math.min(state.curX, state.pool.length);
+        const b = state.b;
+        if (state.hoverX !== null && state.hoverX <= curX) {
+          const hx = state.hoverX;
+          const hm = hx > 0 ? fmtNum(state.cumProfits[hx] / hx, 3) : '—';
+          $('hoverValues').textContent = `x = ${hx} | S(${hx}) = ${fmtBRL(b + state.cumProfits[hx])} | f(${hx}) = ${fmtBRL(hx + b)} | Média = ${hm}`;
+        } else {
+          $('hoverValues').textContent = '';
+        }
+        const colors = getColors();
+        drawBalanceChart(colors);
+        drawMeanChart(colors);
+      }
+
+      function renderFullUI() {
+        const p = PRESETS[state.presetKey];
+        const x = Math.min(state.curX, state.pool.length);
+        const b = state.b;
+        const realBal = b + state.cumProfits[x];
+        const linBal = x + b;
+        const diff = realBal - linBal;
+
+        $('eqB').textContent = fmtNum(b, 2);
+        $('legendB').textContent = fmtBRL(b, 2);
+        $('valB').textContent = fmtBRL(b, 2);
+        $('valN').textContent = state.maxN + ' apostas';
+        $('btnRunAllCount').textContent = state.maxN;
+        $('mathExplainRule').textContent = p.ruleText;
+        $('mathExplainFormula').textContent = p.formulaText;
+        $('mathExplainSD').textContent = p.sdText;
+        $('presetInfo').textContent = p.info;
+        $('pythonCodeBlock').textContent = buildPythonScriptText();
+
+        let wins = 0;
+        for (let i = 0; i < x; i++) if (state.pool[i] > 0) wins++;
+        $('kpiCount').textContent = `${x} / ${state.maxN}`;
+        $('kpiWinLoss').textContent = x === 0 ? 'Início (x = 0)' : `${wins} ganhos · ${x - wins} perdas`;
+        $('kpiMean').textContent = x === 0 ? '—' : 'R$ ' + fmtNum(state.cumProfits[x] / x, 3);
+        $('kpiMeanStatus').textContent = x === 0 ? 'Ponto inicial f(0) = b' : `Esperança teórica: 1,000`;
+        $('kpiRealBalance').textContent = fmtBRL(realBal);
+        $('kpiLastResult').textContent = x === 0 ? 'Clique em +1 Aposta' : `Última (#${x}): ${state.pool[x - 1] >= 0 ? '+' : ''}${fmtBRL(state.pool[x - 1])}`;
+        $('kpiLinearValue').textContent = fmtBRL(linBal);
+        $('kpiDiff').textContent = `Diferença: ${diff >= 0 ? '+' : ''}${fmtBRL(diff)}`;
+
+        const milestones = new Set([0, 1, 2, 5, 10, 20, 30, 50, 75, 100, 150, 200, 250, x]);
+        const rows = [];
+        for (let i = 0; i <= x; i++) {
+          if (!milestones.has(i)) continue;
+          const res = i === 0 ? 'Início' : ((state.pool[i - 1] >= 0 ? '+' : '') + fmtBRL(state.pool[i - 1]));
+          const m = i === 0 ? '—' : 'R$ ' + fmtNum(state.cumProfits[i] / i, 4);
+          rows.push(`<tr><td>${i}</td><td>${res}</td><td>${fmtBRL(b + state.cumProfits[i])}</td><td>${fmtBRL(i + b)}</td><td>${m}</td></tr>`);
+        }
+        $('tableBody').innerHTML = rows.join('');
+
+        renderChartsAndHover();
+      }
+
+      [canvasBalance, canvasMean].forEach(c => {
+        c.addEventListener('mousemove', e => {
+          const rect = c.getBoundingClientRect();
+          const plotW = Math.max(80, rect.width - 76);
+          const relX = e.clientX - rect.left - 56;
+          const curX = Math.min(state.curX, state.pool.length);
+          const next = (relX < -8 || relX > plotW + 8) ? null : Math.max(0, Math.min(curX, Math.round((relX / plotW) * state.maxN)));
+          if (next !== state.hoverX) {
+            state.hoverX = next;
+            renderChartsAndHover();
+          }
+        });
+        c.addEventListener('mouseleave', () => {
+          if (state.hoverX !== null) { state.hoverX = null; renderChartsAndHover(); }
+        });
+      });
+
+      $('btnRunAll').addEventListener('click', () => generateFreshRun(state.maxN));
+      $('btnReset').addEventListener('click', () => { stopAnimation(); state.curX = 0; state.hoverX = null; renderFullUI(); });
+      $('btnStep').addEventListener('click', () => {
+        stopAnimation();
+        if (state.curX >= state.maxN) {
+          state.maxN = Math.min(250, state.maxN + 10);
+          $('sliderN').value = String(state.maxN);
+        }
+        state.curX += 1;
+        ensurePoolSize(state.curX);
+        renderFullUI();
+      });
+      $('btnAnimate').addEventListener('click', () => {
+        if (state.animTimer !== null) { stopAnimation(); return; }
+        if (state.curX >= state.maxN) {
+          state.pool = [];
+          state.cumProfits = [0];
+          ensurePoolSize(state.maxN);
+          state.curX = 0;
+        } else {
+          ensurePoolSize(state.maxN);
+        }
+        $('btnAnimate').textContent = 'Pausar Animação';
+        state.animTimer = setInterval(() => {
+          if (state.curX >= state.maxN) { stopAnimation(); return; }
+          state.curX += 1;
+          renderFullUI();
+        }, 40);
+      });
+
+      $('sliderB').addEventListener('input', () => { state.b = Number($('sliderB').value); renderFullUI(); });
+      $('sliderN').addEventListener('input', () => {
+        stopAnimation();
+        state.maxN = Number($('sliderN').value);
+        ensurePoolSize(state.maxN);
+        state.curX = state.maxN;
+        renderFullUI();
+      });
+      $('selectPreset').addEventListener('change', () => { state.presetKey = $('selectPreset').value; generateFreshRun(state.maxN); });
+      $('chkSlopeTriangle').addEventListener('change', () => { state.showSlopeTriangle = $('chkSlopeTriangle').checked; renderChartsAndHover(); });
+
+      $('btnCopyPython').addEventListener('click', () => {
+        const code = buildPythonScriptText();
+        const btn = $('btnCopyPython');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code);
+        }
+        btn.textContent = 'Código Copiado!';
+        setTimeout(() => { btn.textContent = 'Copiar Código Python'; }, 1800);
+      });
+
+      $('btnTheme').addEventListener('click', () => {
+        const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+        document.documentElement.setAttribute('data-theme', dark ? 'light' : 'dark');
+        $('btnTheme').textContent = dark ? 'Modo Escuro' : 'Modo Claro';
+        renderChartsAndHover();
+      });
+
+      window.addEventListener('resize', renderChartsAndHover);
+      generateFreshRun(100);
+    })();
+  </script>
+</body>
+</html>
