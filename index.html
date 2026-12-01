@@ -20,7 +20,7 @@
     }
 
     .page {
-      max-width: 1060px;
+      max-width: 1140px;
       margin: 0 auto;
     }
 
@@ -50,11 +50,11 @@
       margin: 0;
       color: #44403c;
       font-size: 14.5px;
-      max-width: 780px;
+      max-width: 860px;
     }
 
     .game-block {
-      padding: 8px 0 34px;
+      padding: 6px 0 34px;
       border-bottom: 1px solid #d6d3cd;
       margin-bottom: 30px;
     }
@@ -77,7 +77,7 @@
 
     .formula-line {
       font-family: Georgia, "Times New Roman", serif;
-      font-size: 16px;
+      font-size: 15.5px;
       color: #292524;
       background: #f3f1ec;
       border: 1px solid #dfd9ce;
@@ -158,14 +158,14 @@
     .status-strip {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px 22px;
+      gap: 6px 20px;
       padding: 9px 12px;
       border-left: 3px solid #1d4ed8;
       background: #ffffff;
       border-top: 1px solid #e7e5e0;
       border-right: 1px solid #e7e5e0;
       border-bottom: 1px solid #e7e5e0;
-      font-size: 13.5px;
+      font-size: 13px;
       margin-bottom: 14px;
     }
 
@@ -181,14 +181,11 @@
 
     .charts-row {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 18px;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
     }
 
     @media (max-width: 780px) {
-      .charts-row {
-        grid-template-columns: 1fr;
-      }
       .actions {
         margin-left: 0;
       }
@@ -197,12 +194,12 @@
     .plot-frame {
       background: #ffffff;
       border: 1px solid #d6d3cd;
-      padding: 12px 12px 10px;
+      padding: 11px 11px 9px;
       min-width: 0;
     }
 
     .plot-title {
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 600;
       margin: 0 0 6px;
       color: #292524;
@@ -211,22 +208,22 @@
     .chart-box {
       position: relative;
       width: 100%;
-      height: 265px;
+      height: 245px;
       min-width: 0;
     }
 
     .chart-box canvas {
       display: block;
       width: 100%;
-      height: 265px;
+      height: 245px;
       touch-action: pan-y;
     }
 
     .plot-legend {
       display: flex;
       flex-wrap: wrap;
-      gap: 14px;
-      font-size: 12px;
+      gap: 10px 12px;
+      font-size: 11.5px;
       color: #57534e;
       margin-top: 6px;
       padding-top: 6px;
@@ -273,7 +270,9 @@
       <h1>Cara ou Coroa com Banca Finita</h1>
       <p class="intro">
         Comparação entre uma <strong>moeda honesta</strong> e uma <strong>moeda desonesta (viciada)</strong>.
-        O jogador inicia com uma quantia finita <em>b</em> e aposta um valor fixo por lançamento; se o dinheiro chegar a R$ 0,00 antes das <em>n</em> jogadas, a banca quebra e o jogo encerra.
+        Em cada caso acompanhamos: <strong>(a)</strong> o dinheiro restante do jogador na banca finita,
+        <strong>(b)</strong> a frequência de Caras convergindo para a probabilidade da moeda (como <strong>0,50 = 1/2</strong> na honesta), e
+        <strong>(c)</strong> o lucro médio em reais por jogada.
       </p>
     </header>
 
@@ -283,7 +282,7 @@
     <section class="game-block" id="secFair">
       <div class="game-header">
         <h2>1. Moeda Honesta (50% Cara · 50% Coroa)</h2>
-        <div class="formula-line" id="fairFormula">f(x) = 0,00·x + 30,00 = 30,00</div>
+        <div class="formula-line" id="fairFormula">f(x) = 0·x + 30,00 = 30,00 (constante)</div>
       </div>
 
       <div class="toolbar">
@@ -320,26 +319,36 @@
 
       <div class="charts-row">
         <div class="plot-frame">
-          <div class="plot-title">Dinheiro do jogador S(x) em cada rodada</div>
+          <div class="plot-title">(a) Dinheiro do jogador S(x)</div>
           <div class="chart-box">
             <canvas id="fairCanvasBal"></canvas>
           </div>
           <div class="plot-legend">
-            <span><strong style="color:#1d4ed8;">━━</strong> Dinheiro real S(x)</span>
-            <span><strong style="color:#b45309;">╌╌</strong> Reta esperada f(x) = b</span>
-            <span><strong style="color:#b91c1c;">┈┈</strong> Linha de quebra (R$ 0)</span>
+            <span><strong style="color:#1d4ed8;">━━</strong> Dinheiro S(x)</span>
+            <span><strong style="color:#b45309;">╌╌</strong> Reta f(x) = b</span>
+            <span><strong style="color:#b91c1c;">┈┈</strong> Quebra (R$ 0)</span>
           </div>
         </div>
 
         <div class="plot-frame">
-          <div class="plot-title">Resultado médio por jogada: (S(x) − b) / x</div>
+          <div class="plot-title">(b) Frequência de Caras: Caras / x</div>
+          <div class="chart-box">
+            <canvas id="fairCanvasFreq"></canvas>
+          </div>
+          <div class="plot-legend">
+            <span><strong style="color:#0f766e;">━━</strong> Proporção de Caras</span>
+            <span><strong style="color:#b45309;">╌╌</strong> Esperança da moeda = 0,50 (1/2)</span>
+          </div>
+        </div>
+
+        <div class="plot-frame">
+          <div class="plot-title">(c) Lucro médio em reais: (S(x) − b) / x</div>
           <div class="chart-box">
             <canvas id="fairCanvasMean"></canvas>
           </div>
           <div class="plot-legend">
-            <span><strong style="color:#15803d;">━━</strong> Média acumulada</span>
-            <span><strong style="color:#b45309;">╌╌</strong> Esperança E[X] = 0,00</span>
-            <span><strong style="color:#d97706;">▒▒</strong> Faixa teórica (±2 EP)</span>
+            <span><strong style="color:#15803d;">━━</strong> Lucro médio real</span>
+            <span><strong style="color:#b45309;">╌╌</strong> Lucro médio = R$ 0,00</span>
           </div>
         </div>
       </div>
@@ -352,7 +361,7 @@
     <section class="game-block" id="secBiased">
       <div class="game-header">
         <h2>2. Moeda Desonesta (Moeda Viciada)</h2>
-        <div class="formula-line" id="biasedFormula">f(x) = −0,20·x + 30,00</div>
+        <div class="formula-line" id="biasedFormula">f(x) = −0,20·x + 30,00  ·  zera em ~150 jogadas</div>
       </div>
 
       <div class="toolbar">
@@ -393,26 +402,36 @@
 
       <div class="charts-row">
         <div class="plot-frame">
-          <div class="plot-title">Dinheiro do jogador S(x) em cada rodada</div>
+          <div class="plot-title">(a) Dinheiro do jogador S(x)</div>
           <div class="chart-box">
             <canvas id="biasedCanvasBal"></canvas>
           </div>
           <div class="plot-legend">
-            <span><strong style="color:#1d4ed8;">━━</strong> Dinheiro real S(x)</span>
+            <span><strong style="color:#1d4ed8;">━━</strong> Dinheiro S(x)</span>
             <span><strong style="color:#b45309;">╌╌</strong> Reta f(x) = a·x + b</span>
-            <span><strong style="color:#b91c1c;">┈┈</strong> Linha de quebra (R$ 0)</span>
+            <span><strong style="color:#b91c1c;">┈┈</strong> Quebra (R$ 0)</span>
           </div>
         </div>
 
         <div class="plot-frame">
-          <div class="plot-title">Resultado médio por jogada: (S(x) − b) / x</div>
+          <div class="plot-title">(b) Frequência de Caras: Caras / x</div>
+          <div class="chart-box">
+            <canvas id="biasedCanvasFreq"></canvas>
+          </div>
+          <div class="plot-legend">
+            <span><strong style="color:#0f766e;">━━</strong> Proporção de Caras</span>
+            <span id="biasedFreqLegend"><strong style="color:#b45309;">╌╌</strong> Esperança da moeda = 0,40</span>
+          </div>
+        </div>
+
+        <div class="plot-frame">
+          <div class="plot-title">(c) Lucro médio em reais: (S(x) − b) / x</div>
           <div class="chart-box">
             <canvas id="biasedCanvasMean"></canvas>
           </div>
           <div class="plot-legend">
-            <span><strong style="color:#15803d;">━━</strong> Média acumulada</span>
-            <span><strong style="color:#b45309;">╌╌</strong> Esperança E[X] = a</span>
-            <span><strong style="color:#d97706;">▒▒</strong> Faixa teórica (±2 EP)</span>
+            <span><strong style="color:#15803d;">━━</strong> Lucro médio real</span>
+            <span id="biasedMeanLegend"><strong style="color:#b45309;">╌╌</strong> Lucro médio = −R$ 0,20</span>
           </div>
         </div>
       </div>
@@ -429,13 +448,14 @@
 
   <script>
     (function () {
-      const CHART_H = 265;
+      const CHART_H = 245;
       const COLORS = {
         axis: '#57534e',
         grid: '#e7e5e0',
         text: '#292524',
         muted: '#78716c',
         blue: '#1d4ed8',
+        teal: '#0f766e',
         amber: '#b45309',
         funnel: '#d97706',
         green: '#15803d',
@@ -443,19 +463,25 @@
       };
 
       const fmtBRL = (n, d = 2) => {
-        const sign = n < 0 ? '−' : '';
+        const sign = n < -1e-9 ? '−' : '';
         return sign + 'R$ ' + Math.abs(n).toFixed(d).replace('.', ',');
       };
-      const fmtSigned = (n, d = 2) => {
-        const sign = n > 0 ? '+' : (n < 0 ? '−' : '');
+      const fmtSignedBRL = (n, d = 2) => {
+        if (Math.abs(n) < 1e-9) return 'R$ 0,' + '0'.repeat(d);
+        const sign = n > 0 ? '+R$ ' : '−R$ ';
         return sign + Math.abs(n).toFixed(d).replace('.', ',');
       };
-      const fmtNum = (n, d = 2) => (n < 0 ? '−' : '') + Math.abs(n).toFixed(d).replace('.', ',');
+      const fmtSigned = (n, d = 2) => {
+        if (Math.abs(n) < 1e-9) return '0,' + '0'.repeat(d);
+        const sign = n > 0 ? '+' : '−';
+        return sign + Math.abs(n).toFixed(d).replace('.', ',');
+      };
+      const fmtNum = (n, d = 2) => (n < -1e-9 ? '−' : '') + Math.abs(n).toFixed(d).replace('.', ',');
 
       function setupCanvas(canvas) {
         const dpr = Math.min(window.devicePixelRatio || 1, 3);
         const parent = canvas.parentElement;
-        const w = Math.max(240, Math.floor(parent ? parent.clientWidth : 440));
+        const w = Math.max(220, Math.floor(parent ? parent.clientWidth : 340));
         const h = CHART_H;
         const tw = Math.round(w * dpr);
         const th = Math.round(h * dpr);
@@ -477,11 +503,14 @@
         const elFormula = document.getElementById(cfg.idFormula);
         const elStatus = document.getElementById(cfg.idStatus);
         const elHover = document.getElementById(cfg.idHover);
+        const elFreqLegend = cfg.idFreqLegend ? document.getElementById(cfg.idFreqLegend) : null;
+        const elMeanLegend = cfg.idMeanLegend ? document.getElementById(cfg.idMeanLegend) : null;
         const btnAnim = document.getElementById(cfg.idBtnAnim);
         const btnStep = document.getElementById(cfg.idBtnStep);
         const btnInstant = document.getElementById(cfg.idBtnInstant);
         const btnReset = document.getElementById(cfg.idBtnReset);
         const canvasBal = document.getElementById(cfg.idCanvasBal);
+        const canvasFreq = document.getElementById(cfg.idCanvasFreq);
         const canvasMean = document.getElementById(cfg.idCanvasMean);
 
         const st = {
@@ -490,23 +519,20 @@
           maxN: 100,
           pHeads: cfg.fixedP !== undefined ? cfg.fixedP : 0.40,
           balances: [30],
-          flips: [],       // +bet (Cara) ou -bet (Coroa)
-          brokeAt: null,   // rodada em que ficou sem banca para apostar
+          headsCum: [0],
+          flips: [],
+          brokeAt: null,
           hoverX: null,
           timer: null
         };
 
         function readInputs() {
-          const bVal = Math.max(1, Number(elB.value) || 1);
-          const betVal = Math.max(1, Number(elBet.value) || 1);
-          const nVal = Math.max(5, Math.min(2000, Math.round(Number(elN.value) || 100)));
-          const pVal = elP
+          st.b = Math.max(1, Number(elB.value) || 1);
+          st.bet = Math.max(1, Number(elBet.value) || 1);
+          st.maxN = Math.max(5, Math.min(2000, Math.round(Number(elN.value) || 100)));
+          st.pHeads = elP
             ? Math.max(0.01, Math.min(0.99, (Number(elP.value) || 40) / 100))
             : cfg.fixedP;
-          st.b = bVal;
-          st.bet = betVal;
-          st.maxN = nVal;
-          st.pHeads = pVal;
         }
 
         function stopTimer() {
@@ -521,6 +547,7 @@
           stopTimer();
           readInputs();
           st.balances = [st.b];
+          st.headsCum = [0];
           st.flips = [];
           st.brokeAt = st.b < st.bet ? 0 : null;
           st.hoverX = null;
@@ -538,6 +565,7 @@
           const nextBal = curBal + delta;
           st.flips.push(delta);
           st.balances.push(nextBal);
+          st.headsCum.push(st.headsCum[curX] + (win ? 1 : 0));
           if (nextBal < st.bet) {
             st.brokeAt = curX + 1;
           }
@@ -556,8 +584,9 @@
           const p = st.pHeads;
           const q = 1 - p;
           const a = (p - q) * st.bet;
-          const sd = 2 * st.bet * Math.sqrt(p * q);
-          return { p, q, a, sd };
+          const sdProfit = 2 * st.bet * Math.sqrt(p * q);
+          const sdFreq = Math.sqrt(p * q);
+          return { p, q, a, sdProfit, sdFreq };
         }
 
         function getXTicks(maxN) {
@@ -568,9 +597,9 @@
           const { ctx, w, h } = setupCanvas(canvasBal);
           ctx.clearRect(0, 0, w, h);
 
-          const pad = { top: 16, right: 18, bottom: 36, left: 56 };
-          const pw = Math.max(80, w - pad.left - pad.right);
-          const ph = Math.max(80, h - pad.top - pad.bottom);
+          const pad = { top: 16, right: 14, bottom: 34, left: 50 };
+          const pw = Math.max(70, w - pad.left - pad.right);
+          const ph = Math.max(70, h - pad.top - pad.bottom);
 
           const { a } = getMathParams();
           const maxN = st.maxN;
@@ -591,10 +620,9 @@
           const xPx = x => pad.left + (x / maxN) * pw;
           const yPx = y => pad.top + ph - ((y - yMin) / (yMax - yMin)) * ph;
 
-          ctx.font = '12px sans-serif';
+          ctx.font = '11.5px sans-serif';
           ctx.lineWidth = 1;
 
-          // Grade horizontal
           for (let i = 0; i <= 4; i++) {
             const yv = yMin + ((yMax - yMin) * i) / 4;
             const py = yPx(yv);
@@ -607,10 +635,9 @@
             ctx.fillStyle = COLORS.muted;
             ctx.textAlign = 'right';
             ctx.textBaseline = 'middle';
-            ctx.fillText('R$ ' + Math.round(yv), pad.left - 7, py);
+            ctx.fillText('R$ ' + Math.round(yv), pad.left - 6, py);
           }
 
-          // Grade vertical
           getXTicks(maxN).forEach(xv => {
             const px = xPx(xv);
             ctx.strokeStyle = COLORS.grid;
@@ -622,10 +649,9 @@
             ctx.fillStyle = COLORS.muted;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'top';
-            ctx.fillText(String(xv), px, pad.top + ph + 6);
+            ctx.fillText(String(xv), px, pad.top + ph + 5);
           });
 
-          // Eixos principais
           ctx.strokeStyle = COLORS.axis;
           ctx.beginPath();
           ctx.moveTo(pad.left, pad.top);
@@ -635,9 +661,8 @@
 
           ctx.fillStyle = COLORS.muted;
           ctx.textAlign = 'center';
-          ctx.fillText('Jogadas (x)', pad.left + pw / 2, h - 13);
+          ctx.fillText('Jogadas (x)', pad.left + pw / 2, h - 12);
 
-          // Linha R$ 0 (falência)
           if (yMin <= 0 && yMax >= 0) {
             const pyZero = yPx(0);
             ctx.save();
@@ -651,7 +676,6 @@
             ctx.restore();
           }
 
-          // Reta teórica f(x) = a*x + b (limitada à janela do gráfico)
           ctx.save();
           ctx.beginPath();
           ctx.rect(pad.left, pad.top, pw, ph);
@@ -665,10 +689,9 @@
           ctx.stroke();
           ctx.restore();
 
-          // Trajetória real do dinheiro do jogador S(x)
           if (curX >= 1) {
             ctx.strokeStyle = COLORS.blue;
-            ctx.lineWidth = 2.1;
+            ctx.lineWidth = 2;
             ctx.lineJoin = 'round';
             ctx.beginPath();
             for (let i = 0; i <= curX; i++) {
@@ -683,26 +706,24 @@
             const lastPy = yPx(st.balances[curX]);
             ctx.fillStyle = st.brokeAt !== null ? COLORS.red : COLORS.blue;
             ctx.beginPath();
-            ctx.arc(lastPx, lastPy, st.brokeAt !== null ? 5 : 3.8, 0, Math.PI * 2);
+            ctx.arc(lastPx, lastPy, st.brokeAt !== null ? 4.8 : 3.5, 0, Math.PI * 2);
             ctx.fill();
 
             if (st.brokeAt !== null) {
               ctx.fillStyle = COLORS.red;
-              ctx.font = 'bold 12px sans-serif';
-              ctx.textAlign = lastPx > pad.left + pw * 0.7 ? 'right' : 'left';
+              ctx.font = 'bold 11.5px sans-serif';
+              ctx.textAlign = lastPx > pad.left + pw * 0.65 ? 'right' : 'left';
               ctx.textBaseline = 'bottom';
-              const dx = lastPx > pad.left + pw * 0.7 ? -7 : 7;
-              ctx.fillText(`Quebrou (#${st.brokeAt})`, lastPx + dx, lastPy - 6);
+              const dx = lastPx > pad.left + pw * 0.65 ? -6 : 6;
+              ctx.fillText(`Quebrou (#${st.brokeAt})`, lastPx + dx, lastPy - 5);
             }
           }
 
-          // Ponto inicial (0, b)
           ctx.fillStyle = COLORS.text;
           ctx.beginPath();
-          ctx.arc(xPx(0), yPx(b), 4, 0, Math.PI * 2);
+          ctx.arc(xPx(0), yPx(b), 3.8, 0, Math.PI * 2);
           ctx.fill();
 
-          // Hover
           if (st.hoverX !== null && st.hoverX <= curX) {
             const hx = st.hoverX;
             const hpx = xPx(hx);
@@ -722,15 +743,158 @@
           }
         }
 
+        function drawFreqPlot() {
+          const { ctx, w, h } = setupCanvas(canvasFreq);
+          ctx.clearRect(0, 0, w, h);
+
+          const pad = { top: 16, right: 14, bottom: 34, left: 46 };
+          const pw = Math.max(70, w - pad.left - pad.right);
+          const ph = Math.max(70, h - pad.top - pad.bottom);
+
+          const { p, sdFreq } = getMathParams();
+          const maxN = st.maxN;
+          const curX = st.flips.length;
+
+          const yMin = 0.0;
+          const yMax = 1.0;
+          const xPx = x => pad.left + (x / maxN) * pw;
+          const yPx = y => pad.top + ph - ((y - yMin) / (yMax - yMin)) * ph;
+
+          ctx.font = '11.5px sans-serif';
+          ctx.lineWidth = 1;
+
+          [0, 0.25, 0.5, 0.75, 1.0].forEach(yv => {
+            const py = yPx(yv);
+            ctx.strokeStyle = COLORS.grid;
+            ctx.beginPath();
+            ctx.moveTo(pad.left, py);
+            ctx.lineTo(pad.left + pw, py);
+            ctx.stroke();
+
+            ctx.fillStyle = COLORS.muted;
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(fmtNum(yv, 2), pad.left - 6, py);
+          });
+
+          getXTicks(maxN).forEach(xv => {
+            const px = xPx(xv);
+            ctx.strokeStyle = COLORS.grid;
+            ctx.beginPath();
+            ctx.moveTo(px, pad.top);
+            ctx.lineTo(px, pad.top + ph);
+            ctx.stroke();
+
+            ctx.fillStyle = COLORS.muted;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            ctx.fillText(String(xv), px, pad.top + ph + 5);
+          });
+
+          ctx.strokeStyle = COLORS.axis;
+          ctx.beginPath();
+          ctx.moveTo(pad.left, pad.top);
+          ctx.lineTo(pad.left, pad.top + ph);
+          ctx.lineTo(pad.left + pw, pad.top + ph);
+          ctx.stroke();
+
+          ctx.fillStyle = COLORS.muted;
+          ctx.textAlign = 'center';
+          ctx.fillText('Jogadas (x)', pad.left + pw / 2, h - 12);
+
+          // Funil teórico da proporção: p ± 2 * sqrt(p(1-p)) / sqrt(x)
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(pad.left, pad.top, pw, ph);
+          ctx.clip();
+
+          ctx.beginPath();
+          for (let i = 1; i <= maxN; i++) {
+            const u = Math.min(1, p + (2 * sdFreq) / Math.sqrt(i));
+            if (i === 1) ctx.moveTo(xPx(i), yPx(u));
+            else ctx.lineTo(xPx(i), yPx(u));
+          }
+          for (let i = maxN; i >= 1; i--) {
+            const l = Math.max(0, p - (2 * sdFreq) / Math.sqrt(i));
+            ctx.lineTo(xPx(i), yPx(l));
+          }
+          ctx.closePath();
+          ctx.fillStyle = COLORS.funnel;
+          ctx.globalAlpha = 0.13;
+          ctx.fill();
+          ctx.restore();
+
+          // Linha horizontal p (0,50 na honesta; p na viciada)
+          const pyP = yPx(p);
+          ctx.save();
+          ctx.strokeStyle = COLORS.amber;
+          ctx.lineWidth = 2;
+          ctx.setLineDash([6, 4]);
+          ctx.beginPath();
+          ctx.moveTo(pad.left, pyP);
+          ctx.lineTo(pad.left + pw, pyP);
+          ctx.stroke();
+          ctx.restore();
+
+          const pLabel = Math.abs(p - 0.5) < 1e-9
+            ? 'Esperança = 0,50 (1/2)'
+            : `Esperança = ${fmtNum(p, 2)}`;
+          ctx.fillStyle = COLORS.amber;
+          ctx.font = 'bold 11.5px sans-serif';
+          ctx.textAlign = 'right';
+          ctx.textBaseline = p > 0.75 ? 'bottom' : 'top';
+          ctx.fillText(pLabel, pad.left + pw - 5, p > 0.75 ? pad.top + ph - 5 : pad.top + 5);
+
+          if (curX >= 1) {
+            ctx.strokeStyle = COLORS.teal;
+            ctx.lineWidth = 2;
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            for (let i = 1; i <= curX; i++) {
+              const freq = st.headsCum[i] / i;
+              const px = xPx(i);
+              const py = yPx(freq);
+              if (i === 1) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+
+            const endFreq = st.headsCum[curX] / curX;
+            ctx.fillStyle = COLORS.teal;
+            ctx.beginPath();
+            ctx.arc(xPx(curX), yPx(endFreq), 3.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          if (st.hoverX !== null && st.hoverX >= 1 && st.hoverX <= curX) {
+            const hx = st.hoverX;
+            const hpx = xPx(hx);
+            const hf = st.headsCum[hx] / hx;
+            ctx.save();
+            ctx.strokeStyle = COLORS.muted;
+            ctx.setLineDash([2, 3]);
+            ctx.beginPath();
+            ctx.moveTo(hpx, pad.top);
+            ctx.lineTo(hpx, pad.top + ph);
+            ctx.stroke();
+            ctx.restore();
+
+            ctx.fillStyle = COLORS.teal;
+            ctx.beginPath();
+            ctx.arc(hpx, yPx(hf), 4.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
         function drawMeanPlot() {
           const { ctx, w, h } = setupCanvas(canvasMean);
           ctx.clearRect(0, 0, w, h);
 
-          const pad = { top: 16, right: 18, bottom: 36, left: 56 };
-          const pw = Math.max(80, w - pad.left - pad.right);
-          const ph = Math.max(80, h - pad.top - pad.bottom);
+          const pad = { top: 16, right: 14, bottom: 34, left: 50 };
+          const pw = Math.max(70, w - pad.left - pad.right);
+          const ph = Math.max(70, h - pad.top - pad.bottom);
 
-          const { a, sd } = getMathParams();
+          const { a, sdProfit } = getMathParams();
           const maxN = st.maxN;
           const b = st.b;
           const curX = st.flips.length;
@@ -746,7 +910,7 @@
           const xPx = x => pad.left + (x / maxN) * pw;
           const yPx = y => pad.top + ph - ((y - yMin) / (yMax - yMin)) * ph;
 
-          ctx.font = '12px sans-serif';
+          ctx.font = '11.5px sans-serif';
           ctx.lineWidth = 1;
 
           for (let i = 0; i <= 4; i++) {
@@ -761,7 +925,7 @@
             ctx.fillStyle = COLORS.muted;
             ctx.textAlign = 'right';
             ctx.textBaseline = 'middle';
-            ctx.fillText(fmtNum(yv, 2), pad.left - 7, py);
+            ctx.fillText(fmtNum(yv, 2), pad.left - 6, py);
           }
 
           getXTicks(maxN).forEach(xv => {
@@ -775,7 +939,7 @@
             ctx.fillStyle = COLORS.muted;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'top';
-            ctx.fillText(String(xv), px, pad.top + ph + 6);
+            ctx.fillText(String(xv), px, pad.top + ph + 5);
           });
 
           ctx.strokeStyle = COLORS.axis;
@@ -787,9 +951,8 @@
 
           ctx.fillStyle = COLORS.muted;
           ctx.textAlign = 'center';
-          ctx.fillText('Jogadas (x)', pad.left + pw / 2, h - 13);
+          ctx.fillText('Jogadas (x)', pad.left + pw / 2, h - 12);
 
-          // Funil teórico (a ± 2 * sd / sqrt(x))
           ctx.save();
           ctx.beginPath();
           ctx.rect(pad.left, pad.top, pw, ph);
@@ -797,12 +960,12 @@
 
           ctx.beginPath();
           for (let i = 1; i <= maxN; i++) {
-            const u = a + (2 * sd) / Math.sqrt(i);
+            const u = a + (2 * sdProfit) / Math.sqrt(i);
             if (i === 1) ctx.moveTo(xPx(i), yPx(u));
             else ctx.lineTo(xPx(i), yPx(u));
           }
           for (let i = maxN; i >= 1; i--) {
-            const l = a - (2 * sd) / Math.sqrt(i);
+            const l = a - (2 * sdProfit) / Math.sqrt(i);
             ctx.lineTo(xPx(i), yPx(l));
           }
           ctx.closePath();
@@ -811,7 +974,6 @@
           ctx.fill();
           ctx.restore();
 
-          // Linha horizontal da Esperança E[X] = a
           const pyA = yPx(a);
           ctx.save();
           ctx.strokeStyle = COLORS.amber;
@@ -824,15 +986,14 @@
           ctx.restore();
 
           ctx.fillStyle = COLORS.amber;
-          ctx.font = 'bold 12px sans-serif';
+          ctx.font = 'bold 11.5px sans-serif';
           ctx.textAlign = 'right';
-          ctx.textBaseline = 'bottom';
-          ctx.fillText(`E[X] = ${fmtSigned(a, 2)}`, pad.left + pw - 4, pyA - 4);
+          ctx.textBaseline = 'top';
+          ctx.fillText(`Lucro médio = ${fmtSignedBRL(a, 2)}`, pad.left + pw - 5, pad.top + 5);
 
-          // Curva da média real (S(x) - b) / x
           if (curX >= 1) {
             ctx.strokeStyle = COLORS.green;
-            ctx.lineWidth = 2.1;
+            ctx.lineWidth = 2;
             ctx.lineJoin = 'round';
             ctx.beginPath();
             for (let i = 1; i <= curX; i++) {
@@ -847,7 +1008,7 @@
             const endM = (st.balances[curX] - b) / curX;
             ctx.fillStyle = COLORS.green;
             ctx.beginPath();
-            ctx.arc(xPx(curX), yPx(endM), 3.8, 0, Math.PI * 2);
+            ctx.arc(xPx(curX), yPx(endM), 3.5, 0, Math.PI * 2);
             ctx.fill();
           }
 
@@ -878,12 +1039,14 @@
             const bal = st.balances[hx];
             const { a } = getMathParams();
             const expBal = Math.max(0, a * hx + st.b);
-            const meanTxt = hx > 0 ? fmtSigned((bal - st.b) / hx, 3) : '—';
-            elHover.textContent = `Inspeção — Jogada x = ${hx}: dinheiro real = ${fmtBRL(bal)} | reta f(${hx}) = ${fmtBRL(expBal)} | média/jogada = ${meanTxt}`;
+            const freqTxt = hx > 0 ? fmtNum(st.headsCum[hx] / hx, 3) : '—';
+            const meanTxt = hx > 0 ? fmtSignedBRL((bal - st.b) / hx, 3) : '—';
+            elHover.textContent = `Inspeção (x = ${hx}): dinheiro = ${fmtBRL(bal)} (reta: ${fmtBRL(expBal)}) | freq. Caras = ${freqTxt} | lucro médio = ${meanTxt}`;
           } else {
             elHover.textContent = '';
           }
           drawBalancePlot();
+          drawFreqPlot();
           drawMeanPlot();
         }
 
@@ -892,7 +1055,6 @@
           const curX = st.flips.length;
           const curBal = st.balances[curX];
 
-          // Equação no cabeçalho do bloco
           if (Math.abs(a) < 1e-9) {
             elFormula.textContent = `f(x) = 0·x + ${fmtNum(st.b, 2)} = ${fmtNum(st.b, 2)} (constante)`;
           } else {
@@ -904,14 +1066,18 @@
             elFormula.textContent = `f(x) = ${fmtSigned(a, 2)}·x + ${fmtNum(st.b, 2)}${rootNote}`;
           }
 
-          // Placar e dinheiro atual
-          let heads = 0;
-          for (let i = 0; i < curX; i++) if (st.flips[i] > 0) heads++;
+          if (elFreqLegend) {
+            elFreqLegend.innerHTML = `<strong style="color:#b45309;">╌╌</strong> Esperança da moeda = ${fmtNum(p, 2)}`;
+          }
+          if (elMeanLegend) {
+            elMeanLegend.innerHTML = `<strong style="color:#b45309;">╌╌</strong> Lucro médio = ${fmtSignedBRL(a, 2)}`;
+          }
+
+          const heads = st.headsCum[curX];
           const tails = curX - heads;
-          const lastFlipTxt = curX === 0
-            ? 'Início'
-            : (st.flips[curX - 1] > 0 ? `Cara (+${fmtBRL(st.bet)})` : `Coroa (−${fmtBRL(st.bet)})`);
-          const meanTxt = curX === 0 ? '—' : `R$ ${fmtSigned((curBal - st.b) / curX, 3)}`;
+          const freqStr = curX === 0 ? '—' : fmtNum(heads / curX, 3);
+          const meanStr = curX === 0 ? '—' : fmtSignedBRL((curBal - st.b) / curX, 3);
+          const pMeta = Math.abs(p - 0.5) < 1e-9 ? '0,50 = 1/2' : fmtNum(p, 2);
 
           elStatus.classList.toggle('broke', st.brokeAt !== null);
 
@@ -920,15 +1086,16 @@
               <span><strong>Banca quebrada na jogada ${st.brokeAt}!</strong></span>
               <span>Dinheiro restante: <span class="mono" style="color:#b91c1c;">${fmtBRL(curBal)}</span></span>
               <span>Placar: <span class="mono">${heads} Caras · ${tails} Coroas</span></span>
-              <span>Média/jogada: <span class="mono">${meanTxt}</span> (E[X] = ${fmtSigned(a, 2)})</span>
+              <span>Freq. Caras: <span class="mono">${freqStr}</span> (meta: ${pMeta})</span>
+              <span>Lucro médio: <span class="mono">${meanStr}</span> (meta: ${fmtSignedBRL(a, 2)})</span>
             `;
           } else {
             elStatus.innerHTML = `
               <span>Jogadas: <span class="mono">${curX} / ${st.maxN}</span></span>
-              <span>Último lance: <span class="mono">${lastFlipTxt}</span></span>
               <span><strong>Dinheiro do jogador:</strong> <span class="mono" style="color:#1d4ed8;">${fmtBRL(curBal)}</span></span>
-              <span>Placar: <span class="mono">${heads} Caras · ${tails} Coroas</span> (${Math.round(p * 100)}%/${Math.round(q * 100)}%)</span>
-              <span>Média/jogada: <span class="mono">${meanTxt}</span></span>
+              <span>Placar: <span class="mono">${heads} Caras · ${tails} Coroas</span></span>
+              <span>Freq. Caras: <span class="mono" style="color:#0f766e;">${freqStr}</span> (meta: ${pMeta})</span>
+              <span>Lucro médio: <span class="mono" style="color:#15803d;">${meanStr}</span> (meta: ${fmtSignedBRL(a, 2)})</span>
             `;
           }
 
@@ -936,7 +1103,6 @@
           updatePythonCode();
         }
 
-        // Eventos dos botões e campos
         btnInstant.addEventListener('click', runInstant);
 
         btnReset.addEventListener('click', () => {
@@ -949,6 +1115,7 @@
           readInputs();
           if (st.flips.length === 0 && st.balances[0] !== st.b) {
             st.balances = [st.b];
+            st.headsCum = [0];
           }
           if (st.flips.length >= st.maxN && st.brokeAt === null) {
             st.maxN += 10;
@@ -966,6 +1133,7 @@
           readInputs();
           if (st.flips.length >= st.maxN || st.brokeAt !== null) {
             st.balances = [st.b];
+            st.headsCum = [0];
             st.flips = [];
             st.brokeAt = st.b < st.bet ? 0 : null;
           }
@@ -985,12 +1153,12 @@
           inp.addEventListener('change', runInstant);
         });
 
-        // Hover sincronizado nos dois gráficos do bloco
-        [canvasBal, canvasMean].forEach(c => {
+        [canvasBal, canvasFreq, canvasMean].forEach((c, idx) => {
+          const padLeft = idx === 1 ? 46 : 50;
           const onMove = clientX => {
             const rect = c.getBoundingClientRect();
-            const pw = Math.max(80, rect.width - 74);
-            const relX = clientX - rect.left - 56;
+            const pw = Math.max(70, rect.width - padLeft - 14);
+            const relX = clientX - rect.left - padLeft;
             const curX = st.flips.length;
             const next = (relX < -8 || relX > pw + 8)
               ? null
@@ -1029,49 +1197,32 @@
           '',
           'def simular_moeda(banca_inicial, aposta, n_jogadas, prob_cara):',
           '    saldo = banca_inicial',
-          '    saldos = [saldo]',
-          '    medias = []',
+          '    caras = 0',
+          '    saldos, freq_caras, lucros_medios = [saldo], [], []',
           '    for x in range(1, n_jogadas + 1):',
           '        if saldo < aposta:  # Banca finita quebrou',
           '            break',
-          '        saldo += aposta if random.random() < prob_cara else -aposta',
+          '        saiu_cara = random.random() < prob_cara',
+          '        caras += 1 if saiu_cara else 0',
+          '        saldo += aposta if saiu_cara else -aposta',
           '        saldos.append(saldo)',
-          '        medias.append((saldo - banca_inicial) / x)',
-          '    return saldos, medias',
+          '        freq_caras.append(caras / x)',
+          '        lucros_medios.append((saldo - banca_inicial) / x)',
+          '    return saldos, freq_caras, lucros_medios',
           '',
-          `# 1) Moeda honesta (50% Cara) e 2) Moeda desonesta (${Math.round(d.pHeads * 100)}% Cara)`,
-          `saldos_honesta, medias_honesta = simular_moeda(${f.b}, ${f.bet}, ${f.maxN}, 0.50)`,
-          `saldos_viciada, medias_viciada = simular_moeda(${d.b}, ${d.bet}, ${d.maxN}, ${d.pHeads.toFixed(2)})`,
+          `s_h, f_h, l_h = simular_moeda(${f.b}, ${f.bet}, ${f.maxN}, 0.50)`,
+          `s_v, f_v, l_v = simular_moeda(${d.b}, ${d.bet}, ${d.maxN}, ${d.pHeads.toFixed(2)})`,
           '',
-          'print(f"Moeda honesta -> saldo final: R$ {saldos_honesta[-1]:.2f} (após {len(saldos_honesta)-1} jogadas)")',
-          'print(f"Moeda viciada -> saldo final: R$ {saldos_viciada[-1]:.2f} (após {len(saldos_viciada)-1} jogadas)")',
-          '',
-          'fig, axes = plt.subplots(2, 2, figsize=(12, 8))',
-          `axes[0, 0].plot(saldos_honesta, color="#1d4ed8", label="Saldo real S(x)")`,
-          `axes[0, 0].axhline(${f.b}, ls="--", color="#b45309", label="f(x) = ${f.b}")`,
-          'axes[0, 0].set_title("1) Moeda Honesta - Dinheiro do Jogador")',
-          'axes[0, 0].legend()',
-          '',
-          'axes[0, 1].plot(range(1, len(medias_honesta)+1), medias_honesta, color="#15803d")',
-          'axes[0, 1].axhline(0, ls="--", color="#b45309", label="E[X] = 0")',
-          'axes[0, 1].set_title("1) Moeda Honesta - Média por Jogada")',
-          'axes[0, 1].legend()',
+          'fig, ax = plt.subplots(2, 3, figsize=(14, 7.5))',
+          `ax[0, 0].plot(s_h, color="#1d4ed8"); ax[0, 0].axhline(${f.b}, ls="--", color="#b45309"); ax[0, 0].set_title("Honesta: Dinheiro S(x)")`,
+          'ax[0, 1].plot(range(1, len(f_h)+1), f_h, color="#0f766e"); ax[0, 1].axhline(0.50, ls="--", color="#b45309", label="0,50 (1/2)"); ax[0, 1].set_ylim(0, 1); ax[0, 1].set_title("Honesta: Freq. Caras"); ax[0, 1].legend()',
+          'ax[0, 2].plot(range(1, len(l_h)+1), l_h, color="#15803d"); ax[0, 2].axhline(0.00, ls="--", color="#b45309", label="Lucro = R$ 0,00"); ax[0, 2].set_title("Honesta: Lucro Médio"); ax[0, 2].legend()',
           '',
           `a_vic = (2 * ${d.pHeads.toFixed(2)} - 1) * ${d.bet}`,
-          `x_reta = list(range(${d.maxN} + 1))`,
-          'axes[1, 0].plot(saldos_viciada, color="#1d4ed8", label="Saldo real S(x)")',
-          `axes[1, 0].plot(x_reta, [a_vic * x + ${d.b} for x in x_reta], "--", color="#b45309", label="f(x) = a*x + b")`,
-          'axes[1, 0].axhline(0, ls=":", color="#b91c1c")',
-          'axes[1, 0].set_title("2) Moeda Desonesta - Dinheiro do Jogador")',
-          'axes[1, 0].legend()',
-          '',
-          'axes[1, 1].plot(range(1, len(medias_viciada)+1), medias_viciada, color="#15803d")',
-          'axes[1, 1].axhline(a_vic, ls="--", color="#b45309", label=f"E[X] = {a_vic:.2f}")',
-          'axes[1, 1].set_title("2) Moeda Desonesta - Média por Jogada")',
-          'axes[1, 1].legend()',
-          '',
-          'plt.tight_layout()',
-          'plt.show()'
+          `ax[1, 0].plot(s_v, color="#1d4ed8"); ax[1, 0].plot([a_vic*x + ${d.b} for x in range(${d.maxN}+1)], "--", color="#b45309"); ax[1, 0].set_title("Viciada: Dinheiro S(x)")`,
+          `ax[1, 1].plot(range(1, len(f_v)+1), f_v, color="#0f766e"); ax[1, 1].axhline(${d.pHeads.toFixed(2)}, ls="--", color="#b45309"); ax[1, 1].set_ylim(0, 1); ax[1, 1].set_title("Viciada: Freq. Caras")`,
+          'ax[1, 2].plot(range(1, len(l_v)+1), l_v, color="#15803d"); ax[1, 2].axhline(a_vic, ls="--", color="#b45309", label=f"Lucro = R$ {a_vic:.2f}"); ax[1, 2].set_title("Viciada: Lucro Médio"); ax[1, 2].legend()',
+          'plt.tight_layout(); plt.show()'
         ].join('\n');
       }
 
@@ -1089,6 +1240,7 @@
         idBtnInstant: 'fairBtnInstant',
         idBtnReset: 'fairBtnReset',
         idCanvasBal: 'fairCanvasBal',
+        idCanvasFreq: 'fairCanvasFreq',
         idCanvasMean: 'fairCanvasMean'
       });
 
@@ -1101,11 +1253,14 @@
         idFormula: 'biasedFormula',
         idStatus: 'biasedStatus',
         idHover: 'biasedHover',
+        idFreqLegend: 'biasedFreqLegend',
+        idMeanLegend: 'biasedMeanLegend',
         idBtnAnim: 'biasedBtnAnim',
         idBtnStep: 'biasedBtnStep',
         idBtnInstant: 'biasedBtnInstant',
         idBtnReset: 'biasedBtnReset',
         idCanvasBal: 'biasedCanvasBal',
+        idCanvasFreq: 'biasedCanvasFreq',
         idCanvasMean: 'biasedCanvasMean'
       });
 
